@@ -72,31 +72,34 @@ class DetectionResult {
   });
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'indexNumber': indexNumber,
-    'imagePath': imagePath,
-    'category': category.name,
-    'confidence': confidence,
-    'probTidakMatang': probTidakMatang,
-    'probSetengahMatang': probSetengahMatang,
-    'probMatang': probMatang,
-    'timestamp': timestamp.toIso8601String(),
-  };
+        'id': id,
+        'indexNumber': indexNumber,
+        'imagePath': imagePath,
+        'category': category.name,
+        'confidence': confidence,
+        'probTidakMatang': probTidakMatang,
+        'probSetengahMatang': probSetengahMatang,
+        'probMatang': probMatang,
+        'timestamp': timestamp.toIso8601String(),
+      };
 
   factory DetectionResult.fromJson(Map<String, dynamic> json) {
     return DetectionResult(
-      id: json['id'] as String,
-      indexNumber: json['indexNumber'] as int? ?? 1,
-      imagePath: json['imagePath'] as String,
+      id: json['id'] as String? ??
+          DateTime.now().millisecondsSinceEpoch.toString(),
+      indexNumber: (json['indexNumber'] as num?)?.toInt() ?? 1,
+      imagePath: json['imagePath'] as String? ?? '',
       category: RipenessCategory.values.firstWhere(
         (e) => e.name == json['category'],
         orElse: () => RipenessCategory.matang,
       ),
-      confidence: (json['confidence'] as num).toDouble(),
-      probTidakMatang: (json['probTidakMatang'] as num).toDouble(),
-      probSetengahMatang: (json['probSetengahMatang'] as num).toDouble(),
-      probMatang: (json['probMatang'] as num).toDouble(),
-      timestamp: DateTime.parse(json['timestamp'] as String),
+      confidence: (json['confidence'] as num?)?.toDouble() ?? 0.0,
+      probTidakMatang: (json['probTidakMatang'] as num?)?.toDouble() ?? 0.0,
+      probSetengahMatang:
+          (json['probSetengahMatang'] as num?)?.toDouble() ?? 0.0,
+      probMatang: (json['probMatang'] as num?)?.toDouble() ?? 0.0,
+      timestamp: DateTime.tryParse(json['timestamp'] as String? ?? '') ??
+          DateTime.now(),
     );
   }
 }

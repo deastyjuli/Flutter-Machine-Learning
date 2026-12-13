@@ -1,12 +1,13 @@
-import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter_ml/widgets/cherrify_image_view.dart';
 import 'package:image_picker/image_picker.dart';
 import '../theme/app_theme.dart';
 import '../widgets/cherrify_widgets.dart';
 
 class HomeScreen extends StatefulWidget {
-  final File? initialImage;
-  final ValueChanged<File> onStartDetection;
+  final XFile? initialImage;
+  final ValueChanged<XFile> onStartDetection;
 
   const HomeScreen({
     super.key,
@@ -20,7 +21,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final ImagePicker _picker = ImagePicker();
-  File? _selectedImage;
+  XFile? _selectedImage;
 
   @override
   void initState() {
@@ -29,17 +30,81 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _pickImage(ImageSource source) async {
-    final XFile? picked = await _picker.pickImage(
-      source: source,
-      maxWidth: 1024,
-      maxHeight: 1024,
-      imageQuality: 90,
-    );
-    if (picked != null && mounted) {
-      setState(() {
-        _selectedImage = File(picked.path);
-      });
+    if (kIsWeb && source == ImageSource.camera) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Akses kamera langsung di browser web terbatas. Gunakan tombol Galeri atau jalankan di Android/Emulator.',
+          ),
+          backgroundColor: AppColors.espresso,
+        ),
+      );
+      return;
     }
+
+    try {
+      final XFile? picked = await _picker.pickImage(
+        source: source,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 90,
+      );
+      if (!mounted || picked == null) return;
+
+      setState(() {
+        _selectedImage = picked;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Gagal membuka ${source == ImageSource.camera ? 'kamera' : 'galeri'}: $e',
+          ),
+          backgroundColor: AppColors.ripeRed,
+        ),
+      );
+    }
+  }
+
+  void _openFullScreenPreview(String imagePath) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => Dialog.fullscreen(
+        backgroundColor: Colors.black,
+        child: Stack(
+          children: [
+            Center(
+              child: InteractiveViewer(
+                minScale: 0.8,
+                maxScale: 4.0,
+                child: CherrifyImageView(
+                  imagePath: imagePath,
+                  fit: BoxFit.contain,
+                ),
+              ),
+            ),
+            SafeArea(
+              child: Align(
+                alignment: Alignment.topRight,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: IconButton.filled(
+                    onPressed: () => Navigator.pop(ctx),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.black54,
+                      foregroundColor: Colors.white,
+                    ),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _handleStartDetection() {
@@ -128,7 +193,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
             // 3. Kotak Upload / Pratinjau Foto Buah Kopi
             GestureDetector(
-              onTap: () => _pickImage(ImageSource.gallery),
+              onTap: () {
+                if (_selectedImage == null) {
+                  _pickImage(ImageSource.gallery);
+                }
+              },
               child: Container(
                 width: double.infinity,
                 height: 185,
@@ -143,7 +212,31 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            Image.file(_selectedImage!, fit: BoxFit.cover),
+                            CherrifyImageView(
+                              imagePath: _selectedImage!.path,
+                              fit: BoxFit.cover,
+                            ),
+                            Positioned(
+                              top: 10,
+                              left: 10,
+                              child: GestureDetector(
+                                onTap: () => _openFullScreenPreview(
+                                  _selectedImage!.path,
+                                ),
+                                child: Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.espresso,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.fullscreen_rounded,
+                                    color: Colors.white,
+                                    size: 16,
+                                  ),
+                                ),
+                              ),
+                            ),
                             Positioned(
                               top: 10,
                               right: 10,

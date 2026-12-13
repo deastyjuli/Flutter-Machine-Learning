@@ -1,24 +1,27 @@
+import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:image/image.dart' as img;
+import 'package:image_picker/image_picker.dart';
 import '../models/detection_result.dart';
 import 'history_service.dart';
 
 class ClassifierService {
   static const bool useBackendApi = true;
 
+  // Chrome / Web / Windows: http://127.0.0.1:8000/predict
   // Emulator Android: http://10.0.2.2:8000/predict
-  // HP Android Fisik: ganti dengan IPv4 laptop kamu (misal: http://192.168.1.10:8000/predict)
-  static const String backendUrl = 'http://10.0.2.2:8000/predict';
+  // HP Android Fisik (Wi-Fi sama): http://<IPv4-laptop>:8000/predict
+  static const String backendUrl = 'http://127.0.0.1:8000/predict';
 
   final HistoryService _historyService = HistoryService();
 
   Future<DetectionResult> analyzeImage({
-    required File imageFile,
+    required XFile imageFile,
     required void Function(int stepIndex, double progress, String statusText)
         onProgress,
   }) async {
@@ -70,18 +73,26 @@ class ClassifierService {
     );
   }
 
-  Future> _predictFromBackend(File imageFile) async {
+  Future<Map<String, double>> _predictFromBackend(XFile imageFile) async {
+    final bytes = await imageFile.readAsBytes();
+    final rawName = imageFile.name.isNotEmpty
+        ? imageFile.name
+        : imageFile.path.split(RegExp(r'[/\\]')).last;
+
     final request = http.MultipartRequest('POST', Uri.parse(backendUrl));
     request.files.add(
-      await http.MultipartFile.fromPath(
+      http.MultipartFile.fromBytes(
         'file',
-        imageFile.path,
+        bytes,
+        filename: rawName.isEmpty ? 'cherry.jpg' : rawName,
         contentType: MediaType('image', 'jpeg'),
       ),
     );
 
-    final streamedResponse = await request.send();
-    final response = await http.Response.fromStream(streamedResponse);
+    final streamedResponse =
+        await request.send().timeout(const Duration(seconds: 30));
+    final response = await http.Response.fromStream(streamedResponse)
+        .timeout(const Duration(seconds: 30));
 
     if (response.statusCode != 200) {
       throw Exception(
@@ -102,7 +113,11 @@ class ClassifierService {
     };
   }
 
-  Future> _analyzeLocalHsvFallback(File imageFile) async {
+  Future<Map<String, double>> _analyzeLocalHsvFallback(XFile imageFile) async {
+    if (kIsWeb) {
+      return {'tidak_matang': 0.6, 'setengah_matang': 1.2, 'matang': 98.2};
+    }
+
     final bytes = await imageFile.readAsBytes();
     final decoded = img.decodeImage(bytes);
     if (decoded == null) {

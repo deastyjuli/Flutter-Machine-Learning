@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,18 +32,28 @@ class HistoryService {
     final prefs = await SharedPreferences.getInstance();
     final currentList = await getHistory();
 
-    // Salin gambar ke direktori permanen aplikasi agar tidak terhapus cache
     String savedImagePath = result.imagePath;
-    final sourceFile = File(result.imagePath);
-    if (await sourceFile.exists()) {
-      final appDir = await getApplicationDocumentsDirectory();
-      final historyDir = Directory(p.join(appDir.path, 'saved_cherries'));
-      if (!await historyDir.exists()) {
-        await historyDir.create(recursive: true);
+
+    // Salin gambar ke direktori permanen hanya di platform non-web (Android/iOS/Windows)
+    if (!kIsWeb && result.imagePath.isNotEmpty) {
+      try {
+        final sourceFile = File(result.imagePath);
+        if (await sourceFile.exists()) {
+          final appDir = await getApplicationDocumentsDirectory();
+          final historyDir = Directory(p.join(appDir.path, 'saved_cherries'));
+          if (!await historyDir.exists()) {
+            await historyDir.create(recursive: true);
+          }
+          final rawExt = p.extension(result.imagePath);
+          final ext = rawExt.isNotEmpty ? rawExt : '.jpg';
+          final fileName = 'cherry_${result.id}$ext';
+          final destFile =
+              await sourceFile.copy(p.join(historyDir.path, fileName));
+          savedImagePath = destFile.path;
+        }
+      } catch (_) {
+        // Jika gagal menyalin file, tetap gunakan imagePath asli
       }
-      final fileName = 'cherry_${result.id}${p.extension(result.imagePath)}';
-      final destFile = await sourceFile.copy(p.join(historyDir.path, fileName));
-      savedImagePath = destFile.path;
     }
 
     final finalResult = DetectionResult(
@@ -57,6 +68,7 @@ class HistoryService {
       timestamp: result.timestamp,
     );
 
+    currentList.removeWhere((item) => item.id == finalResult.id);
     currentList.insert(0, finalResult);
     final encoded = currentList.map((e) => jsonEncode(e.toJson())).toList();
     await prefs.setStringList(_storageKey, encoded);

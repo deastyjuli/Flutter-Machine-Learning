@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter_ml/widgets/cherrify_image_view.dart';
 import '../models/detection_result.dart';
 import '../services/history_service.dart';
 import '../theme/app_theme.dart';
@@ -32,6 +32,115 @@ class _HistoryScreenState extends State<HistoryScreen> {
       _allItems = items;
       _isLoading = false;
     });
+  }
+
+  Future<void> _deleteSingleItem(DetectionResult item) async {
+    final numLabel = item.indexNumber.toString().padLeft(3, '0');
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.cardWhite,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        title: const Text(
+          'Hapus Riwayat?',
+          style: TextStyle(
+            fontWeight: FontWeight.w800,
+            color: AppColors.espresso,
+          ),
+        ),
+        content: Text(
+          'Riwayat deteksi Buah Kopi #$numLabel akan dihapus secara permanen.',
+          style: const TextStyle(color: AppColors.espressoMuted),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text(
+              'Batal',
+              style: TextStyle(color: AppColors.espressoMuted),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.ripeRed,
+              foregroundColor: Colors.white,
+              elevation: 0,
+            ),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    await _historyService.deleteResult(item.id);
+    await _loadHistory();
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Buah Kopi #$numLabel dihapus dari riwayat.'),
+        backgroundColor: AppColors.espresso,
+      ),
+    );
+  }
+
+  Future<void> _clearAllHistory() async {
+    if (_allItems.isEmpty) return;
+
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.cardWhite,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        title: const Text(
+          'Hapus Semua Riwayat?',
+          style: TextStyle(
+            fontWeight: FontWeight.w800,
+            color: AppColors.espresso,
+          ),
+        ),
+        content: Text(
+          'Seluruh ${_allItems.length} data riwayat deteksi akan dihapus secara permanen.',
+          style: const TextStyle(color: AppColors.espressoMuted),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text(
+              'Batal',
+              style: TextStyle(color: AppColors.espressoMuted),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.ripeRed,
+              foregroundColor: Colors.white,
+              elevation: 0,
+            ),
+            child: const Text('Hapus Semua'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    for (final item in List<DetectionResult>.from(_allItems)) {
+      await _historyService.deleteResult(item.id);
+    }
+    await _loadHistory();
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Semua riwayat deteksi berhasil dihapus.'),
+        backgroundColor: AppColors.espresso,
+      ),
+    );
   }
 
   List<DetectionResult> get _filteredItems {
@@ -91,21 +200,43 @@ class _HistoryScreenState extends State<HistoryScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Riwayat Deteksi',
-              style: TextStyle(
-                fontSize: 25,
-                fontWeight: FontWeight.w800,
-                color: AppColors.espresso,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              'Total: ${_allItems.length} Buah Teranalisis',
-              style: const TextStyle(
-                fontSize: 14,
-                color: AppColors.espressoMuted,
-              ),
+            // Header Halaman + Ikon Hapus Semua Riwayat
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Riwayat Deteksi',
+                      style: TextStyle(
+                        fontSize: 25,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.espresso,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Total: ${_allItems.length} Buah Teranalisis',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppColors.espressoMuted,
+                      ),
+                    ),
+                  ],
+                ),
+                if (_allItems.isNotEmpty)
+                  IconButton(
+                    onPressed: _clearAllHistory,
+                    tooltip: 'Hapus semua riwayat',
+                    icon: const Icon(
+                      Icons.delete_sweep_rounded,
+                      color: AppColors.ripeRed,
+                      size: 26,
+                    ),
+                  ),
+              ],
             ),
 
             const SizedBox(height: 14),
@@ -158,127 +289,133 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       ),
                     )
                   : displayed.isEmpty
-                  ? const Center(
-                      child: Text(
-                        'Belum ada riwayat deteksi tersimpan.',
-                        style: TextStyle(
-                          fontSize: 14.5,
-                          color: AppColors.espressoMuted,
-                        ),
-                      ),
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      itemCount: displayed.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 10),
-                      itemBuilder: (context, idx) {
-                        final item = displayed[idx];
-                        final badgeColor = item.category.color;
-                        final numLabel = item.indexNumber.toString().padLeft(
-                          3,
-                          '0',
-                        );
-
-                        return Dismissible(
-                          key: ValueKey(item.id),
-                          direction: DismissDirection.endToStart,
-                          background: Container(
-                            alignment: Alignment.centerRight,
-                            padding: const EdgeInsets.only(right: 20),
-                            decoration: BoxDecoration(
-                              color: AppColors.ripeRed,
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                            child: const Icon(
-                              Icons.delete_outline_rounded,
-                              color: Colors.white,
+                      ? const Center(
+                          child: Text(
+                            'Belum ada riwayat deteksi tersimpan.',
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              color: AppColors.espressoMuted,
                             ),
                           ),
-                          onDismissed: (_) async {
-                            await _historyService.deleteResult(item.id);
-                            _loadHistory();
-                          },
-                          child: InkWell(
-                            onTap: () => widget.onSelectHistoryItem(item),
-                            borderRadius: BorderRadius.circular(18),
-                            child: Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: AppColors.cardWhite,
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(color: AppColors.borderTan),
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          itemCount: displayed.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 10),
+                          itemBuilder: (context, idx) {
+                            final item = displayed[idx];
+                            final badgeColor = item.category.color;
+                            final numLabel =
+                                item.indexNumber.toString().padLeft(3, '0');
+
+                            return Dismissible(
+                              key: ValueKey(item.id),
+                              direction: DismissDirection.endToStart,
+                              background: Container(
+                                alignment: Alignment.centerRight,
+                                padding: const EdgeInsets.only(right: 20),
+                                decoration: BoxDecoration(
+                                  color: AppColors.ripeRed,
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                                child: const Icon(
+                                  Icons.delete_outline_rounded,
+                                  color: Colors.white,
+                                ),
                               ),
-                              child: Row(
-                                children: [
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: SizedBox(
-                                      width: 54,
-                                      height: 54,
-                                      child: File(item.imagePath).existsSync()
-                                          ? Image.file(
-                                              File(item.imagePath),
-                                              fit: BoxFit.cover,
-                                            )
-                                          : Container(
-                                              color: AppColors.surfaceSoft,
-                                              child: const Icon(
-                                                Icons.coffee_rounded,
+                              onDismissed: (_) async {
+                                await _historyService.deleteResult(item.id);
+                                _loadHistory();
+                              },
+                              child: InkWell(
+                                onTap: () => widget.onSelectHistoryItem(item),
+                                borderRadius: BorderRadius.circular(18),
+                                child: Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.cardWhite,
+                                    borderRadius: BorderRadius.circular(18),
+                                    border: Border.all(
+                                      color: AppColors.borderTan,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(12),
+                                        child: SizedBox(
+                                          width: 54,
+                                          height: 54,
+                                          child: CherrifyImageView(
+                                            imagePath: item.imagePath,
+                                            fit: BoxFit.cover,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              _formatDateTime(item.timestamp),
+                                              style: const TextStyle(
+                                                fontSize: 11.5,
+                                                color: AppColors.espressoMuted,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 3),
+                                            Text(
+                                              'Buah Kopi #$numLabel',
+                                              style: const TextStyle(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w700,
                                                 color: AppColors.espresso,
                                               ),
                                             ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          _formatDateTime(item.timestamp),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 6,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: badgeColor,
+                                          borderRadius:
+                                              BorderRadius.circular(20),
+                                        ),
+                                        child: Text(
+                                          '${item.category.label} • ${item.confidence.toStringAsFixed(1)}%',
                                           style: const TextStyle(
                                             fontSize: 11.5,
-                                            color: AppColors.espressoMuted,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 3),
-                                        Text(
-                                          'Buah Kopi #$numLabel',
-                                          style: const TextStyle(
-                                            fontSize: 15,
                                             fontWeight: FontWeight.w700,
-                                            color: AppColors.espresso,
+                                            color: Colors.white,
                                           ),
                                         ),
-                                      ],
-                                    ),
-                                  ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 11,
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: badgeColor,
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    child: Text(
-                                      '${item.category.label} • ${item.confidence.toStringAsFixed(1)}%',
-                                      style: const TextStyle(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: Colors.white,
                                       ),
-                                    ),
+                                      IconButton(
+                                        onPressed: () =>
+                                            _deleteSingleItem(item),
+                                        tooltip: 'Hapus riwayat',
+                                        visualDensity: VisualDensity.compact,
+                                        icon: const Icon(
+                                          Icons.delete_outline_rounded,
+                                          color: AppColors.ripeRed,
+                                          size: 20,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
+                                ),
                               ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                            );
+                          },
+                        ),
             ),
           ],
         ),

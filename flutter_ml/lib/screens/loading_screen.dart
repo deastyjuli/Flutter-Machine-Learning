@@ -1,11 +1,11 @@
-import 'dart:io';
+import 'package:cross_file/cross_file.dart';
 import 'package:flutter/material.dart';
 import '../models/detection_result.dart';
 import '../services/classifier_service.dart';
 import '../theme/app_theme.dart';
 
 class LoadingScreen extends StatefulWidget {
-  final File imageFile;
+  final XFile imageFile;
   final ValueChanged<DetectionResult> onCompleted;
   final ValueChanged<String> onError;
 
@@ -145,8 +145,8 @@ class _LoadingScreenState extends State<LoadingScreen> {
                       state: _activeStep > 1
                           ? _StepState.done
                           : (_activeStep == 1
-                                ? _StepState.inProgress
-                                : _StepState.pending),
+                              ? _StepState.inProgress
+                              : _StepState.pending),
                     ),
                     const SizedBox(height: 14),
                     _StepRow(
@@ -154,8 +154,8 @@ class _LoadingScreenState extends State<LoadingScreen> {
                       state: _activeStep > 2
                           ? _StepState.done
                           : (_activeStep == 2
-                                ? _StepState.inProgress
-                                : _StepState.pending),
+                              ? _StepState.inProgress
+                              : _StepState.pending),
                     ),
                   ],
                 ),

@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../models/detection_result.dart';
 import '../widgets/cherrify_widgets.dart';
 import 'history_screen.dart';
@@ -19,11 +19,11 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _selectedTab = 0; // 0: Beranda, 1: Riwayat
   HomeFlowStep _flowStep = HomeFlowStep.input;
-  File? _activeImage;
+  XFile? _activeImage;
   DetectionResult? _latestResult;
   int _historyRefreshCounter = 0;
 
-  void _startDetection(File imageFile) {
+  void _startDetection(XFile imageFile) {
     setState(() {
       _activeImage = imageFile;
       _flowStep = HomeFlowStep.loading;

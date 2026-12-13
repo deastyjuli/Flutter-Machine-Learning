@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter_ml/widgets/cherrify_image_view.dart';
 import '../models/detection_result.dart';
 import '../services/history_service.dart';
 import '../theme/app_theme.dart';
@@ -46,6 +46,45 @@ class _ResultScreenState extends State<ResultScreen> {
     );
   }
 
+  void _openFullScreenPreview(String imagePath) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => Dialog.fullscreen(
+        backgroundColor: Colors.black,
+        child: Stack(
+          children: [
+            Center(
+              child: InteractiveViewer(
+                minScale: 0.8,
+                maxScale: 4.0,
+                child: CherrifyImageView(
+                  imagePath: imagePath,
+                  fit: BoxFit.contain,
+                ),
+              ),
+            ),
+            SafeArea(
+              child: Align(
+                alignment: Alignment.topRight,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: IconButton.filled(
+                    onPressed: () => Navigator.pop(ctx),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.black54,
+                      foregroundColor: Colors.white,
+                    ),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final res = widget.result;
@@ -70,16 +109,34 @@ class _ResultScreenState extends State<ResultScreen> {
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(17),
-                    child: File(res.imagePath).existsSync()
-                        ? Image.file(File(res.imagePath), fit: BoxFit.cover)
-                        : Container(
-                            color: AppColors.surfaceSoft,
-                            child: const Icon(
-                              Icons.image_not_supported_outlined,
-                              size: 48,
-                              color: AppColors.espressoMuted,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        CherrifyImageView(
+                          imagePath: res.imagePath,
+                          fit: BoxFit.cover,
+                        ),
+                        Positioned(
+                          top: 10,
+                          left: 10,
+                          child: GestureDetector(
+                            onTap: () => _openFullScreenPreview(res.imagePath),
+                            child: Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: const BoxDecoration(
+                                color: AppColors.espresso,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.fullscreen_rounded,
+                                color: Colors.white,
+                                size: 16,
+                              ),
                             ),
                           ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 Container(
