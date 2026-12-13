@@ -184,10 +184,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
-              'Ambil atau pilih foto satu buah kopi untuk dianalisis.',
-              style: TextStyle(fontSize: 14, color: AppColors.espressoMuted),
-            ),
 
             const SizedBox(height: 14),
 
@@ -281,7 +277,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             SizedBox(height: 4),
                             Text(
-                              'Potong (crop) hanya 1 buah kopi agar hasil akurat',
+                              'Foto atau Unggah gambar buah kopi untuk memulai deteksi tingkat kematangannya',
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 12.5,
@@ -396,7 +392,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   SizedBox(height: 8),
                   _BulletPoint(text: 'Ambil foto dari jarak dekat'),
                   _BulletPoint(text: 'Pastikan pencahayaan cukup'),
-                  _BulletPoint(text: 'Potong tepat pada satu buah'),
+                  _BulletPoint(text: 'Pastikan foto jelas dan tidak blur'),
                 ],
               ),
             ),
