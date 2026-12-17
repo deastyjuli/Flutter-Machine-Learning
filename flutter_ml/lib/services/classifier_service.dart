@@ -16,14 +16,15 @@ class ClassifierService {
   // Chrome / Web / Windows: http://127.0.0.1:8000/predict
   // Emulator Android: http://10.0.2.2:8000/predict
   // HP Android Fisik (Wi-Fi sama): http://<IPv4-laptop>:8000/predict
-  static const String backendUrl = 'http://127.0.0.1:8000/predict';
+  static const String backendUrl =
+      'https://machine-learning-production-638dbe92.up.railway.app/predict';
 
   final HistoryService _historyService = HistoryService();
 
   Future<DetectionResult> analyzeImage({
     required XFile imageFile,
     required void Function(int stepIndex, double progress, String statusText)
-        onProgress,
+    onProgress,
   }) async {
     onProgress(0, 0.25, 'Mengunggah citra buah kopi...');
     await Future.delayed(const Duration(milliseconds: 650));
@@ -89,10 +90,12 @@ class ClassifierService {
       ),
     );
 
-    final streamedResponse =
-        await request.send().timeout(const Duration(seconds: 30));
-    final response = await http.Response.fromStream(streamedResponse)
-        .timeout(const Duration(seconds: 30));
+    final streamedResponse = await request.send().timeout(
+      const Duration(seconds: 30),
+    );
+    final response = await http.Response.fromStream(
+      streamedResponse,
+    ).timeout(const Duration(seconds: 30));
 
     if (response.statusCode != 200) {
       throw Exception(
@@ -107,8 +110,7 @@ class ClassifierService {
       'tidak_matang':
           ((probabilities['mentah'] ?? probabilities['tidak_matang']) as num)
               .toDouble(),
-      'setengah_matang':
-          (probabilities['setengah_matang'] as num).toDouble(),
+      'setengah_matang': (probabilities['setengah_matang'] as num).toDouble(),
       'matang': (probabilities['matang'] as num).toDouble(),
     };
   }
@@ -133,7 +135,12 @@ class ClassifierService {
       for (int x = 25; x < 75; x++) {
         final pixel = resized.getPixel(x, y);
         final hsv = HSVColor.fromColor(
-          Color.fromARGB(255, pixel.r.toInt(), pixel.g.toInt(), pixel.b.toInt()),
+          Color.fromARGB(
+            255,
+            pixel.r.toInt(),
+            pixel.g.toInt(),
+            pixel.b.toInt(),
+          ),
         );
         if (hsv.saturation < 0.2 || hsv.value < 0.15) continue;
 
