@@ -16,7 +16,7 @@ class HistoryScreen extends StatefulWidget {
 class _HistoryScreenState extends State<HistoryScreen> {
   final HistoryService _historyService = HistoryService();
   List<DetectionResult> _allItems = [];
-  String _selectedFilter = 'Semua'; // Semua, Matang, Setengah, Tidak Matang
+  String _selectedFilter = 'Semua';
   bool _isLoading = true;
 
   @override
@@ -156,7 +156,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           .toList();
     }
     return _allItems
-        .where((e) => e.category == RipenessCategory.tidakMatang)
+        .where((e) => e.category == RipenessCategory.mentah)
         .toList();
   }
 
@@ -268,11 +268,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   ),
                   const SizedBox(width: 8),
                   _FilterChipPill(
-                    label: 'Tidak Matang',
+                    label: 'Mentah',
                     activeColor: AppColors.unripeGreen,
-                    isSelected: _selectedFilter == 'Tidak Matang',
-                    onTap: () =>
-                        setState(() => _selectedFilter = 'Tidak Matang'),
+                    isSelected: _selectedFilter == 'Mentah',
+                    onTap: () => setState(() => _selectedFilter = 'Mentah'),
                   ),
                 ],
               ),
@@ -289,133 +288,130 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       ),
                     )
                   : displayed.isEmpty
-                      ? const Center(
-                          child: Text(
-                            'Belum ada riwayat deteksi tersimpan.',
-                            style: TextStyle(
-                              fontSize: 14.5,
-                              color: AppColors.espressoMuted,
+                  ? const Center(
+                      child: Text(
+                        'Belum ada riwayat deteksi tersimpan.',
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          color: AppColors.espressoMuted,
+                        ),
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      itemCount: displayed.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 10),
+                      itemBuilder: (context, idx) {
+                        final item = displayed[idx];
+                        final badgeColor = item.category.color;
+                        final numLabel = item.indexNumber.toString().padLeft(
+                          3,
+                          '0',
+                        );
+
+                        return Dismissible(
+                          key: ValueKey(item.id),
+                          direction: DismissDirection.endToStart,
+                          background: Container(
+                            alignment: Alignment.centerRight,
+                            padding: const EdgeInsets.only(right: 20),
+                            decoration: BoxDecoration(
+                              color: AppColors.ripeRed,
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            child: const Icon(
+                              Icons.delete_outline_rounded,
+                              color: Colors.white,
                             ),
                           ),
-                        )
-                      : ListView.separated(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          itemCount: displayed.length,
-                          separatorBuilder: (_, __) =>
-                              const SizedBox(height: 10),
-                          itemBuilder: (context, idx) {
-                            final item = displayed[idx];
-                            final badgeColor = item.category.color;
-                            final numLabel =
-                                item.indexNumber.toString().padLeft(3, '0');
-
-                            return Dismissible(
-                              key: ValueKey(item.id),
-                              direction: DismissDirection.endToStart,
-                              background: Container(
-                                alignment: Alignment.centerRight,
-                                padding: const EdgeInsets.only(right: 20),
-                                decoration: BoxDecoration(
-                                  color: AppColors.ripeRed,
-                                  borderRadius: BorderRadius.circular(18),
-                                ),
-                                child: const Icon(
-                                  Icons.delete_outline_rounded,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              onDismissed: (_) async {
-                                await _historyService.deleteResult(item.id);
-                                _loadHistory();
-                              },
-                              child: InkWell(
-                                onTap: () => widget.onSelectHistoryItem(item),
+                          onDismissed: (_) async {
+                            await _historyService.deleteResult(item.id);
+                            _loadHistory();
+                          },
+                          child: InkWell(
+                            onTap: () => widget.onSelectHistoryItem(item),
+                            borderRadius: BorderRadius.circular(18),
+                            child: Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: AppColors.cardWhite,
                                 borderRadius: BorderRadius.circular(18),
-                                child: Container(
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.cardWhite,
-                                    borderRadius: BorderRadius.circular(18),
-                                    border: Border.all(
-                                      color: AppColors.borderTan,
+                                border: Border.all(color: AppColors.borderTan),
+                              ),
+                              child: Row(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: SizedBox(
+                                      width: 54,
+                                      height: 54,
+                                      child: CherrifyImageView(
+                                        imagePath: item.imagePath,
+                                        fit: BoxFit.cover,
+                                      ),
                                     ),
                                   ),
-                                  child: Row(
-                                    children: [
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(12),
-                                        child: SizedBox(
-                                          width: 54,
-                                          height: 54,
-                                          child: CherrifyImageView(
-                                            imagePath: item.imagePath,
-                                            fit: BoxFit.cover,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              _formatDateTime(item.timestamp),
-                                              style: const TextStyle(
-                                                fontSize: 11.5,
-                                                color: AppColors.espressoMuted,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 3),
-                                            Text(
-                                              'Buah Kopi #$numLabel',
-                                              style: const TextStyle(
-                                                fontSize: 15,
-                                                fontWeight: FontWeight.w700,
-                                                color: AppColors.espresso,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 6,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: badgeColor,
-                                          borderRadius:
-                                              BorderRadius.circular(20),
-                                        ),
-                                        child: Text(
-                                          '${item.category.label} • ${item.confidence.toStringAsFixed(1)}%',
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          _formatDateTime(item.timestamp),
                                           style: const TextStyle(
                                             fontSize: 11.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: Colors.white,
+                                            color: AppColors.espressoMuted,
                                           ),
                                         ),
-                                      ),
-                                      IconButton(
-                                        onPressed: () =>
-                                            _deleteSingleItem(item),
-                                        tooltip: 'Hapus riwayat',
-                                        visualDensity: VisualDensity.compact,
-                                        icon: const Icon(
-                                          Icons.delete_outline_rounded,
-                                          color: AppColors.ripeRed,
-                                          size: 20,
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          'Buah Kopi #$numLabel',
+                                          style: const TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.espresso,
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
-                                ),
+                                  const SizedBox(width: 6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: badgeColor,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Text(
+                                      '${item.category.label} • ${item.confidence.toStringAsFixed(1)}%',
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                  IconButton(
+                                    onPressed: () => _deleteSingleItem(item),
+                                    tooltip: 'Hapus riwayat',
+                                    visualDensity: VisualDensity.compact,
+                                    icon: const Icon(
+                                      Icons.delete_outline_rounded,
+                                      color: AppColors.ripeRed,
+                                      size: 20,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            );
-                          },
-                        ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
             ),
           ],
         ),

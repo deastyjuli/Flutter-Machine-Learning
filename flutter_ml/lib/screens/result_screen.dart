@@ -241,8 +241,8 @@ class _ResultScreenState extends State<ResultScreen> {
                   const SizedBox(height: 12),
 
                   _ProbabilityBar(
-                    label: 'Tidak Matang',
-                    percentage: res.probTidakMatang,
+                    label: 'Mentah',
+                    percentage: res.probMentah,
                     color: AppColors.unripeGreen,
                   ),
                   const SizedBox(height: 10),

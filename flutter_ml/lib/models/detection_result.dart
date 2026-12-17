@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-enum RipenessCategory { tidakMatang, setengahMatang, matang }
+enum RipenessCategory { mentah, setengahMatang, matang }
 
 extension RipenessCategoryExt on RipenessCategory {
   String get label {
     switch (this) {
-      case RipenessCategory.tidakMatang:
-        return 'Tidak Matang';
+      case RipenessCategory.mentah:
+        return 'Mentah';
       case RipenessCategory.setengahMatang:
         return 'Setengah Matang';
       case RipenessCategory.matang:
@@ -17,7 +17,7 @@ extension RipenessCategoryExt on RipenessCategory {
 
   String get description {
     switch (this) {
-      case RipenessCategory.tidakMatang:
+      case RipenessCategory.mentah:
         return 'Buah kopi masih hijau, belum siap panen.';
       case RipenessCategory.setengahMatang:
         return 'Buah kopi mulai menguning, tunggu hingga merah penuh.';
@@ -28,7 +28,7 @@ extension RipenessCategoryExt on RipenessCategory {
 
   Color get color {
     switch (this) {
-      case RipenessCategory.tidakMatang:
+      case RipenessCategory.mentah:
         return AppColors.unripeGreen;
       case RipenessCategory.setengahMatang:
         return AppColors.halfRipeAmber;
@@ -39,8 +39,8 @@ extension RipenessCategoryExt on RipenessCategory {
 
   static RipenessCategory fromString(String value) {
     final normalized = value.toLowerCase().trim();
-    if (normalized.contains('tidak') || normalized.contains('mentah')) {
-      return RipenessCategory.tidakMatang;
+    if (normalized.contains('mentah')) {
+      return RipenessCategory.mentah;
     } else if (normalized.contains('setengah')) {
       return RipenessCategory.setengahMatang;
     }
@@ -54,7 +54,7 @@ class DetectionResult {
   final String imagePath;
   final RipenessCategory category;
   final double confidence;
-  final double probTidakMatang;
+  final double probMentah;
   final double probSetengahMatang;
   final double probMatang;
   final DateTime timestamp;
@@ -65,27 +65,28 @@ class DetectionResult {
     required this.imagePath,
     required this.category,
     required this.confidence,
-    required this.probTidakMatang,
+    required this.probMentah,
     required this.probSetengahMatang,
     required this.probMatang,
     required this.timestamp,
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'indexNumber': indexNumber,
-        'imagePath': imagePath,
-        'category': category.name,
-        'confidence': confidence,
-        'probTidakMatang': probTidakMatang,
-        'probSetengahMatang': probSetengahMatang,
-        'probMatang': probMatang,
-        'timestamp': timestamp.toIso8601String(),
-      };
+    'id': id,
+    'indexNumber': indexNumber,
+    'imagePath': imagePath,
+    'category': category.name,
+    'confidence': confidence,
+    'probMentah': probMentah,
+    'probSetengahMatang': probSetengahMatang,
+    'probMatang': probMatang,
+    'timestamp': timestamp.toIso8601String(),
+  };
 
   factory DetectionResult.fromJson(Map<String, dynamic> json) {
     return DetectionResult(
-      id: json['id'] as String? ??
+      id:
+          json['id'] as String? ??
           DateTime.now().millisecondsSinceEpoch.toString(),
       indexNumber: (json['indexNumber'] as num?)?.toInt() ?? 1,
       imagePath: json['imagePath'] as String? ?? '',
@@ -94,11 +95,12 @@ class DetectionResult {
         orElse: () => RipenessCategory.matang,
       ),
       confidence: (json['confidence'] as num?)?.toDouble() ?? 0.0,
-      probTidakMatang: (json['probTidakMatang'] as num?)?.toDouble() ?? 0.0,
+      probMentah: (json['probMentah'] as num?)?.toDouble() ?? 0.0,
       probSetengahMatang:
           (json['probSetengahMatang'] as num?)?.toDouble() ?? 0.0,
       probMatang: (json['probMatang'] as num?)?.toDouble() ?? 0.0,
-      timestamp: DateTime.tryParse(json['timestamp'] as String? ?? '') ??
+      timestamp:
+          DateTime.tryParse(json['timestamp'] as String? ?? '') ??
           DateTime.now(),
     );
   }

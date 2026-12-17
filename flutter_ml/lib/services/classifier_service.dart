@@ -44,17 +44,17 @@ class ClassifierService {
 
     onProgress(3, 1.0, 'Analisis selesai!');
 
-    final pTidak = probs['tidak_matang']!;
+    final pMentah = probs['mentah']!;
     final pSetengah = probs['setengah_matang']!;
     final pMatang = probs['matang']!;
 
     RipenessCategory bestCategory = RipenessCategory.matang;
     double bestProb = pMatang;
 
-    if (pTidak >= pSetengah && pTidak >= pMatang) {
-      bestCategory = RipenessCategory.tidakMatang;
-      bestProb = pTidak;
-    } else if (pSetengah >= pTidak && pSetengah >= pMatang) {
+    if (pMentah >= pSetengah && pMentah >= pMatang) {
+      bestCategory = RipenessCategory.mentah;
+      bestProb = pMentah;
+    } else if (pSetengah >= pMentah && pSetengah >= pMatang) {
       bestCategory = RipenessCategory.setengahMatang;
       bestProb = pSetengah;
     }
@@ -67,7 +67,7 @@ class ClassifierService {
       imagePath: imageFile.path,
       category: bestCategory,
       confidence: bestProb,
-      probTidakMatang: pTidak,
+      probMentah: pMentah,
       probSetengahMatang: pSetengah,
       probMatang: pMatang,
       timestamp: DateTime.now(),
@@ -107,9 +107,8 @@ class ClassifierService {
     final probabilities = data['probabilities'] as Map<String, dynamic>;
 
     return {
-      'tidak_matang':
-          ((probabilities['mentah'] ?? probabilities['tidak_matang']) as num)
-              .toDouble(),
+      'mentah': ((probabilities['mentah'] ?? probabilities['mentah']) as num)
+          .toDouble(),
       'setengah_matang': (probabilities['setengah_matang'] as num).toDouble(),
       'matang': (probabilities['matang'] as num).toDouble(),
     };
@@ -117,13 +116,13 @@ class ClassifierService {
 
   Future<Map<String, double>> _analyzeLocalHsvFallback(XFile imageFile) async {
     if (kIsWeb) {
-      return {'tidak_matang': 0.6, 'setengah_matang': 1.2, 'matang': 98.2};
+      return {'mentah': 0.6, 'setengah_matang': 1.2, 'matang': 98.2};
     }
 
     final bytes = await imageFile.readAsBytes();
     final decoded = img.decodeImage(bytes);
     if (decoded == null) {
-      return {'tidak_matang': 0.6, 'setengah_matang': 1.2, 'matang': 98.2};
+      return {'mentah': 0.6, 'setengah_matang': 1.2, 'matang': 98.2};
     }
 
     final resized = img.copyResize(decoded, width: 100, height: 100);
@@ -156,29 +155,29 @@ class ClassifierService {
     }
 
     final total = max(1, greenVotes + yellowVotes + redVotes);
-    double pTidak = (greenVotes / total) * 100;
+    double pMentah = (greenVotes / total) * 100;
     double pSetengah = (yellowVotes / total) * 100;
     double pMatang = (redVotes / total) * 100;
 
-    if (pMatang >= pTidak && pMatang >= pSetengah) {
+    if (pMatang >= pMentah && pMatang >= pSetengah) {
       pMatang = min(98.8, max(82.0, pMatang + 18.0));
       final rem = 100.0 - pMatang;
       pSetengah = double.parse((rem * 0.65).toStringAsFixed(1));
-      pTidak = double.parse((rem - pSetengah).toStringAsFixed(1));
-    } else if (pSetengah >= pTidak && pSetengah >= pMatang) {
+      pMentah = double.parse((rem - pSetengah).toStringAsFixed(1));
+    } else if (pSetengah >= pMentah && pSetengah >= pMatang) {
       pSetengah = min(96.5, max(80.0, pSetengah + 18.0));
       final rem = 100.0 - pSetengah;
       pMatang = double.parse((rem * 0.6).toStringAsFixed(1));
-      pTidak = double.parse((rem - pMatang).toStringAsFixed(1));
+      pMentah = double.parse((rem - pMatang).toStringAsFixed(1));
     } else {
-      pTidak = min(97.5, max(81.0, pTidak + 18.0));
-      final rem = 100.0 - pTidak;
+      pMentah = min(97.5, max(81.0, pMentah + 18.0));
+      final rem = 100.0 - pMentah;
       pSetengah = double.parse((rem * 0.65).toStringAsFixed(1));
       pMatang = double.parse((rem - pSetengah).toStringAsFixed(1));
     }
 
     return {
-      'tidak_matang': double.parse(pTidak.toStringAsFixed(1)),
+      'mentah': double.parse(pMentah.toStringAsFixed(1)),
       'setengah_matang': double.parse(pSetengah.toStringAsFixed(1)),
       'matang': double.parse(pMatang.toStringAsFixed(1)),
     };

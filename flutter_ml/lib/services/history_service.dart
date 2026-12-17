@@ -47,8 +47,9 @@ class HistoryService {
           final rawExt = p.extension(result.imagePath);
           final ext = rawExt.isNotEmpty ? rawExt : '.jpg';
           final fileName = 'cherry_${result.id}$ext';
-          final destFile =
-              await sourceFile.copy(p.join(historyDir.path, fileName));
+          final destFile = await sourceFile.copy(
+            p.join(historyDir.path, fileName),
+          );
           savedImagePath = destFile.path;
         }
       } catch (_) {
@@ -62,7 +63,7 @@ class HistoryService {
       imagePath: savedImagePath,
       category: result.category,
       confidence: result.confidence,
-      probTidakMatang: result.probTidakMatang,
+      probMentah: result.probMentah,
       probSetengahMatang: result.probSetengahMatang,
       probMatang: result.probMatang,
       timestamp: result.timestamp,

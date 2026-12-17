@@ -156,7 +156,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       _CategoryIconColumn(
                         color: AppColors.unripeGreen,
-                        label: 'Tidak Matang',
+                        label: 'Mentah',
                       ),
                       _CategoryIconColumn(
                         color: AppColors.halfRipeAmber,
