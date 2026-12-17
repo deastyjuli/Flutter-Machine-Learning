@@ -17,7 +17,7 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
-  int _selectedTab = 0; // 0: Beranda, 1: Riwayat
+  int _selectedTab = 0;
   HomeFlowStep _flowStep = HomeFlowStep.input;
   XFile? _activeImage;
   DetectionResult? _latestResult;

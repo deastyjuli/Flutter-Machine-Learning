@@ -95,7 +95,7 @@ class _ResultScreenState extends State<ResultScreen> {
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
         child: Column(
           children: [
-            // 1. Kartu Foto Citra Terdeteksi dengan Pill Header
+            // 1. Foto 
             Stack(
               alignment: Alignment.topCenter,
               children: [
@@ -163,7 +163,7 @@ class _ResultScreenState extends State<ResultScreen> {
 
             const SizedBox(height: 14),
 
-            // 2. Kartu Hasil Klasifikasi & Distribusi Probabilitas
+            // 2. Hasil Klasifikasi & Distribusi Probabilitas
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(18),

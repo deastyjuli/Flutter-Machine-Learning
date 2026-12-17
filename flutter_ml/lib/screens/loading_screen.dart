@@ -123,7 +123,7 @@ class _LoadingScreenState extends State<LoadingScreen> {
 
               const SizedBox(height: 22),
 
-              // Kartu Tahapan Ekstraksi Fitur & Klasifikasi
+              // Tahapan Ekstraksi Fitur & Klasifikasi
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(18),
@@ -163,7 +163,7 @@ class _LoadingScreenState extends State<LoadingScreen> {
 
               const SizedBox(height: 22),
 
-              // Bar Progres Persentase
+              // Bar Persentase
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

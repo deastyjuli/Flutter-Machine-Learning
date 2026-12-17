@@ -34,7 +34,7 @@ class HistoryService {
 
     String savedImagePath = result.imagePath;
 
-    // Salin gambar ke direktori permanen hanya di platform non-web (Android/iOS/Windows)
+    // gambar
     if (!kIsWeb && result.imagePath.isNotEmpty) {
       try {
         final sourceFile = File(result.imagePath);
@@ -52,9 +52,7 @@ class HistoryService {
           );
           savedImagePath = destFile.path;
         }
-      } catch (_) {
-        // Jika gagal menyalin file, tetap gunakan imagePath asli
-      }
+      } catch (_) {}
     }
 
     final finalResult = DetectionResult(

@@ -13,9 +13,6 @@ import 'history_service.dart';
 class ClassifierService {
   static const bool useBackendApi = true;
 
-  // Chrome / Web / Windows: http://127.0.0.1:8000/predict
-  // Emulator Android: http://10.0.2.2:8000/predict
-  // HP Android Fisik (Wi-Fi sama): http://<IPv4-laptop>:8000/predict
   static const String backendUrl =
       'https://machine-learning-production-638dbe92.up.railway.app/predict';
 

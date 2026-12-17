@@ -200,7 +200,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header Halaman + Ikon Hapus Semua Riwayat
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -241,7 +240,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
             const SizedBox(height: 14),
 
-            // 4 Filter Pills
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -279,7 +277,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
             const SizedBox(height: 14),
 
-            // Daftar Riwayat
             Expanded(
               child: _isLoading
                   ? const Center(

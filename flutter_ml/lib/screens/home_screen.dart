@@ -130,7 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. Kartu Kategori Kematangan (Sebelum Deteksi Kematangan Buah)
+            // 1. Kartu Kategori Kematangan
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
@@ -187,7 +187,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 14),
 
-            // 3. Kotak Upload / Pratinjau Foto Buah Kopi
+            // 3. Kotak Upload
             GestureDetector(
               onTap: () {
                 if (_selectedImage == null) {
